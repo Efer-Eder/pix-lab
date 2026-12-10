@@ -1,0 +1,17 @@
+{
+  "name": "pix-lab",
+  "version": "0.1.0",
+  "description": "Playground de BR Code Pix para devs: decodifica, confere o CRC, aponta erros e gera Pix estático. Tudo no navegador.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:Efer-Eder/pix-lab",
+  "homepage": "https://efer.online/projeto/pix-lab/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "dev": "python -m http.server 5179 --directory site"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

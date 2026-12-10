@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Pix Lab · decodificador e gerador de BR Code Pix · efer.online</title>
+    <meta
+      name="description"
+      content="Playground open source de BR Code Pix para devs: abre o Pix copia e cola campo por campo, confere o CRC16, aponta erros comuns e gera Pix estático com QR. Tudo no navegador."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <meta name="ponto-pagina" content="Pix Lab" />
+    <meta name="ponto-ola" content="Aqui você cola um Pix copia e cola e vê cada campo, o CRC e os erros. Também dá para gerar um Pix estático. Nada sai do navegador." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pix Lab: BR Code Pix campo por campo" />
+    <meta property="og:description" content="Decodifica o Pix copia e cola, confere o CRC16, aponta erros e gera Pix estático. Open source, tudo no navegador." />
+    <meta property="og:url" content="https://efer.online/projeto/pix-lab/" />
+    <meta property="og:locale" content="pt_BR" />
+    <link rel="canonical" href="https://efer.online/projeto/pix-lab/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="aluminio.css?v=2" />
+    <link rel="stylesheet" href="app.css?v=1" />
+    <script type="module" src="js/app.js?v=1"></script>
+  </head>
+  <body>
+    <a class="skip btn glass" href="#decodificar">Pular para o decodificador</a>
+
+    <div class="nav-wrap">
+      <nav
+        class="nav glass glass--host"
+        aria-label="Principal"
+        data-ponto="Barra do site: volta para o início de efer.online, pula entre as seções desta página e abre as perguntas frequentes."
+        data-ponto-title="Barra"
+        data-ponto-hint="Toque em Perguntas para falar comigo."
+      >
+        <span class="glass-bg" aria-hidden="true"></span>
+        <a class="brand" href="/" aria-label="efer.online, página inicial"><span class="mark" aria-hidden="true" data-ponto-origin>e</span><span>efer<span class="dim">.online</span></span></a>
+        <a class="nav-link" href="#decodificar">Decodificar</a>
+        <a class="nav-link" href="#gerar">Gerar</a>
+        <a class="nav-link" href="#regras">Regras e fontes</a>
+        <button class="btn btn-sm glass" type="button" data-ponto-open="faq">Perguntas</button>
+        <a class="btn btn-sm btn-icon glass" href="https://github.com/Efer-Eder/pix-lab" aria-label="Código no GitHub"><span data-icon="github"></span></a>
+        <div class="nav-more">
+          <button class="btn btn-sm btn-icon glass" type="button" data-menu="menu-mais" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><span data-icon="menu"></span></button>
+          <div class="menu glass glass--host" id="menu-mais" role="menu">
+            <span class="glass-bg" aria-hidden="true"></span>
+            <a role="menuitem" href="#decodificar">Decodificar</a>
+            <a role="menuitem" href="#gerar">Gerar</a>
+            <a role="menuitem" href="#regras">Regras e fontes</a>
+            <a role="menuitem" href="#perguntas">Perguntas</a>
+            <hr />
+            <a role="menuitem" href="/">Todos os projetos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <main>
+      <section
+        class="hero wrap"
+        aria-labelledby="titulo"
+        data-ponto="Topo da página: o Pix Lab abre um Pix copia e cola campo por campo, confere o CRC e aponta o que está errado. Tudo roda no seu navegador."
+        data-ponto-title="Pix Lab"
+        data-ponto-hint="Cole um Pix logo abaixo."
+        data-ponto-mood="happy"
+        data-ponto-tip="Não tem um Pix à mão? Os exemplos embaixo da caixa de texto mostram um Pix certo e vários com defeito."
+      >
+        <p class="eyebrow">open source · MIT · para devs</p>
+        <h1 id="titulo" class="t-h1">Abra um Pix copia e cola campo por campo.</h1>
+        <p class="t-lead">
+          Cole o BR Code e veja a árvore de campos com nomes legíveis, o CRC16 conferido (e o certo, quando ele estiver
+          errado) e os erros que mais aparecem. Também gero Pix estático com o QR na tela. Tudo acontece no seu navegador:
+          nada é enviado e nada vai para a URL.
+        </p>
+        <div class="actions">
+          <a class="btn btn-lg btn-filled glass" href="#decodificar" data-ponto="Leva para o decodificador." data-ponto-title="Decodificar">Decodificar um Pix</a>
+          <a class="btn btn-lg btn-tinted glass" href="#gerar" data-ponto="Leva para o gerador de Pix estático." data-ponto-title="Gerar">Gerar um Pix estático</a>
+        </div>
+        <ul class="facts" aria-label="Destaques">
+          <li class="chip glass"><span data-icon="layers"></span>Árvore TLV com nomes</li>
+          <li class="chip glass"><span data-icon="check"></span>CRC16 conferido</li>
+          <li class="chip glass"><span data-icon="alert"></span>Erros comuns apontados</li>
+          <li class="chip glass"><span data-icon="lock"></span>Nada sai do navegador</li>
+        </ul>
+      </section>
+
+      <section id="decodificar" class="wrap-wide lab" aria-labelledby="dec-t">
+        <div
+          class="card"
+          data-ponto="Cole aqui um Pix copia e cola. A leitura acontece enquanto você digita, sem enviar nada para servidor."
+          data-ponto-title="Decodificar"
+          data-ponto-hint="Ou toque num exemplo."
+          data-ponto-mood="focus"
+        >
+          <div class="panel-head">
+            <span class="step mono">1</span>
+            <h2 id="dec-t" class="t-h3">Decodificar</h2>
+          </div>
+          <label for="entrada" class="sr">Pix copia e cola</label>
+          <textarea
+            id="entrada"
+            class="field glass input-area"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder="00020126580014br.gov.bcb.pix0136..."
+          ></textarea>
+          <div class="row">
+            <button class="btn btn-sm glass" type="button" id="limpar"><span data-icon="trash"></span>Limpar</button>
+            <button class="btn btn-sm glass" type="button" id="copiarEntrada"><span data-icon="copy"></span>Copiar</button>
+          </div>
+          <div class="samples" id="exemplos" data-ponto="Exemplos montados à mão, com chaves fictícias. Os dois primeiros são os do manual do Banco Central; os outros têm um defeito cada." data-ponto-title="Exemplos">
+            <p class="samples-label">Exemplos (fictícios):</p>
+          </div>
+        </div>
+
+        <div id="resultado" class="lab" hidden>
+          <div class="card" data-ponto="Resultado: tipo do Pix, o CRC e quantos erros e avisos apareceram." data-ponto-title="Resultado">
+            <div class="verdict" id="veredito" aria-live="polite"></div>
+            <div class="split">
+              <div>
+                <h3>Resumo</h3>
+                <dl class="kv" id="resumo"></dl>
+              </div>
+              <div>
+                <h3>O que conferi</h3>
+                <ul class="issues" id="problemas"></ul>
+                <div class="row">
+                  <button class="btn btn-sm btn-tinted-filled glass" type="button" id="corrigir" hidden><span data-icon="refresh"></span>Trocar pelo CRC certo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" data-ponto="O payload com cada campo marcado: em azul o ID, em cinza o tamanho, depois o valor. Passe o mouse numa linha da tabela para ver o trecho." data-ponto-title="Campo por campo">
+            <h3>Payload marcado</h3>
+            <pre class="raw" id="bruto"></pre>
+            <h3>Árvore de campos</h3>
+            <div class="table-wrap">
+              <table class="tree">
+                <thead>
+                  <tr><th>ID</th><th>Campo</th><th>Tam.</th><th>Valor</th><th class="col-pos">Pos.</th></tr>
+                </thead>
+                <tbody id="arvore"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gerar" class="wrap-wide lab" aria-labelledby="ger-t">
+        <div
+          class="card"
+          data-ponto="Gerador de Pix estático: chave, nome, cidade e, se quiser, valor, txid e texto livre. O QR aparece ao lado."
+          data-ponto-title="Gerar"
+          data-ponto-hint="Use chaves de teste."
+          data-ponto-mood="curious"
+        >
+          <div class="panel-head">
+            <span class="step mono">2</span>
+            <h2 id="ger-t" class="t-h3">Gerar Pix estático</h2>
+          </div>
+          <div class="out">
+            <div>
+              <div class="qr-box" id="gQr"></div>
+              <p class="t-caption" id="gInfoQr"></p>
+            </div>
+            <div>
+              <div class="form">
+                <label>Tipo de chave
+                  <select id="gTipo" class="field glass">
+                    <option value="auto">Já no formato do BR Code</option>
+                    <option value="email">E-mail</option>
+                    <option value="cpf">CPF</option>
+                    <option value="cnpj">CNPJ</option>
+                    <option value="telefone">Telefone</option>
+                    <option value="aleatoria">Chave aleatória</option>
+                  </select>
+                </label>
+                <label>Chave Pix
+                  <input id="gChave" class="field glass" autocomplete="off" spellcheck="false" placeholder="fulano@example.com" />
+                  <span class="hint" id="gChaveFinal"></span>
+                </label>
+                <label>Nome de quem recebe <span class="hint">até 25, sem acento</span>
+                  <input id="gNome" class="field glass" autocomplete="off" placeholder="Loja Exemplo" />
+                </label>
+                <label>Cidade <span class="hint">até 15, sem acento</span>
+                  <input id="gCidade" class="field glass" autocomplete="off" placeholder="SAO PAULO" />
+                </label>
+                <label>Valor <span class="hint">opcional</span>
+                  <input id="gValor" class="field glass" inputmode="decimal" autocomplete="off" placeholder="49,90" />
+                </label>
+                <label>txid <span class="hint">opcional, até 25, só letras e dígitos</span>
+                  <input id="gTxid" class="field glass" autocomplete="off" spellcheck="false" placeholder="PEDIDO2026A" />
+                </label>
+                <label class="full">Texto livre <span class="hint">opcional, aparece para quem paga</span>
+                  <input id="gInfo" class="field glass" autocomplete="off" placeholder="Camiseta azul" />
+                </label>
+              </div>
+              <ul class="msgs" id="gMsgs" aria-live="polite"></ul>
+              <label for="gPayload" class="sr">Pix copia e cola gerado</label>
+              <textarea id="gPayload" class="field glass input-area gen-out" readonly spellcheck="false"></textarea>
+              <div class="row">
+                <button class="btn btn-sm btn-filled glass" type="button" id="gCopiar"><span data-icon="copy"></span>Copiar</button>
+                <button class="btn btn-sm glass" type="button" id="gConferir"><span data-icon="scan"></span>Conferir no decodificador</button>
+                <button class="btn btn-sm glass" type="button" id="gBaixar"><span data-icon="download"></span>Baixar QR (SVG)</button>
+                <button class="btn btn-sm btn-tinted glass" type="button" id="gExemplo">Preencher exemplo</button>
+              </div>
+              <p class="note">
+                O Pix dinâmico depende de uma URL do banco de quem recebe, então aqui ele só é decodificado. Use chaves de teste:
+                o QR gerado é de verdade e qualquer app de banco consegue pagar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="regras"
+        class="section alt"
+        aria-labelledby="regras-t"
+        data-ponto="As regras que confiro e de onde cada uma vem. O que está no manual do Banco Central aparece em verde; o que não achei escrito nele está marcado como não verificado."
+        data-ponto-title="Regras e fontes"
+      >
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">regras e fontes</p>
+            <h2 id="regras-t" class="t-h2">De onde vem cada regra</h2>
+            <p class="t-lead">
+              A base é o Manual de Padrões para Iniciação do Pix, versão 2.10.0, do Banco Central. Algumas regras vêm da
+              especificação EMV de QR para pagamentos, que o manual do Pix não repete. Essas eu marquei como não verificadas.
+            </p>
+          </div>
+          <div class="table-wrap">
+            <table class="tree rules">
+              <thead><tr><th>Campo</th><th>Regra</th><th>Fonte</th></tr></thead>
+              <tbody>
+                <tr><td>00</td><td>Primeiro campo, valor 01.</td><td class="src"><span class="tag-m">Manual 2.6.3</span> exemplo</td></tr>
+                <tr><td>01</td><td>12 quer dizer uso único (não usar mais de uma vez). 11 como reutilizável.</td><td class="src"><span class="tag-m">Manual 2.7.2</span> <span class="tag-nv">11: não verificado</span></td></tr>
+                <tr><td>26..51</td><td>Conta com GUI br.gov.bcb.pix (sem diferenciar maiúsculas), até 99 caracteres.</td><td class="src"><span class="tag-m">Manual 2.5</span></td></tr>
+                <tr><td>26-01</td><td>Chave de 1 a 77 caracteres, no formato do DICT: e-mail, CPF ou CNPJ só com os caracteres, telefone +55, chave aleatória com hífens.</td><td class="src"><span class="tag-m">Manual 2.5.1 e 2.6</span></td></tr>
+                <tr><td>26-02</td><td>Texto livre de 1 a 72 caracteres, dividindo os 99 do campo com a chave.</td><td class="src"><span class="tag-m">Manual 2.6.1</span></td></tr>
+                <tr><td>26-03</td><td>fss: ISPB de 8 caracteres do facilitador de saque (Pix Saque).</td><td class="src"><span class="tag-m">Manual 2.6</span></td></tr>
+                <tr><td>26-25</td><td>URL do location, até 77 caracteres e sem prefixo de protocolo.</td><td class="src"><span class="tag-m">Manual 2.5.2</span></td></tr>
+                <tr><td>80..99</td><td>No QR composto, URL dos parâmetros de recorrência no subcampo 25.</td><td class="src"><span class="tag-m">Manual 2.8.3</span></td></tr>
+                <tr><td>52</td><td>4 dígitos; 0000 quando não informado.</td><td class="src"><span class="tag-m">Manual 2.6.3</span> exemplo</td></tr>
+                <tr><td>53</td><td>986 (real).</td><td class="src"><span class="tag-m">Manual 2.6.3</span> exemplo</td></tr>
+                <tr><td>54</td><td>Valor com ponto decimal, até 13 caracteres. No dinâmico, é ignorado.</td><td class="src"><span class="tag-nv">formato: não verificado</span> <span class="tag-m">Manual 2.7</span></td></tr>
+                <tr><td>58</td><td>BR.</td><td class="src"><span class="tag-m">Manual 2.6.3</span> exemplo</td></tr>
+                <tr><td>59</td><td>Nome obrigatório, até 25 caracteres. O app mostra o nome do DICT, não este.</td><td class="src"><span class="tag-m">Manual 2.6.3</span> <span class="tag-nv">25: não verificado</span></td></tr>
+                <tr><td>60</td><td>Cidade, até 15 caracteres.</td><td class="src"><span class="tag-nv">não verificado</span></td></tr>
+                <tr><td>62-05</td><td>txid sempre presente; *** quando não houver. No estático, até 25 caracteres, só a-z, A-Z e 0-9. No dinâmico, é ignorado.</td><td class="src"><span class="tag-m">Manual 2.6.2 e 2.7</span></td></tr>
+                <tr><td>63</td><td>CRC16, polinômio 0x1021, valor inicial 0xFFFF, calculado sobre tudo antes dele, incluindo 6304.</td><td class="src"><span class="tag-m">Manual 2.6.3</span></td></tr>
+                <tr><td>acentos</td><td>O manual do Pix não define o conjunto de caracteres. Aviso quando há acento e o gerador tira os acentos.</td><td class="src"><span class="tag-nv">não verificado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Confiro o código contra os dois exemplos do manual (estático com CRC 1D3D e dinâmico com CRC 64E4) e contra o
+            exemplo de CNPJ alfanumérico. A lista completa, com as páginas, está no README do repositório.
+          </p>
+        </div>
+      </section>
+
+      <section id="perguntas" class="section" aria-labelledby="faq-t">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow">perguntas</p>
+            <h2 id="faq-t" class="t-h2">Perguntas frequentes</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>O Pix que eu colo vai para algum servidor?</summary>
+              <p>Não. A leitura e a geração rodam no seu navegador. A página não tem analytics, não guarda nada e não põe o Pix na URL. A única chamada de rede é a dos números do GitHub, no fim da página.</p>
+            </details>
+            <details>
+              <summary>Dá para pagar com o Pix gerado aqui?</summary>
+              <p>Dá. É um BR Code estático no padrão do Banco Central e qualquer app de banco lê. Por isso, para testar, use uma chave sua ou de teste, nunca a de outra pessoa.</p>
+            </details>
+            <details>
+              <summary>Por que o Pix dinâmico não mostra o valor?</summary>
+              <p>No dinâmico o valor e o txid ficam no payload que o banco devolve pela URL do location. O Pix Lab não acessa essa URL, então mostra só o endereço.</p>
+            </details>
+            <details>
+              <summary>O que significa CRC errado?</summary>
+              <p>O código de verificação no fim do Pix não bate com o resto. Ou alguém alterou o texto, ou o gerador calculou o CRC sem incluir o 6304. Mostro o valor certo e um botão para trocar.</p>
+            </details>
+            <details>
+              <summary>Por que o nome sem acento?</summary>
+              <p>O manual do Pix não define o conjunto de caracteres, e muitos geradores e leitores tratam acento de jeitos diferentes. Sem acento, o CRC e o tamanho de cada campo batem em qualquer lugar.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="codigo"
+        class="section sec-dark"
+        aria-labelledby="codigo-t"
+        data-ponto="Código aberto: o Pix Lab é JavaScript puro, sem dependências, com testes e licença MIT."
+        data-ponto-title="Código aberto"
+        data-ponto-hint="O link do GitHub está logo aqui."
+      >
+        <div class="wrap">
+          <div class="oss">
+            <div class="reveal">
+              <p class="eyebrow">código aberto</p>
+              <h2 id="codigo-t" class="t-h2">JavaScript puro, sem dependências</h2>
+              <p class="sub">
+                Leitor TLV, CRC16, regras do BR Code e codificador do QR escritos à mão, com testes que usam os exemplos do
+                manual do Banco Central. Licença MIT: copie o núcleo para o seu projeto.
+              </p>
+              <div class="row">
+                <a class="btn btn-lg btn-filled glass" href="https://github.com/Efer-Eder/pix-lab"><span data-icon="github"></span>Ver no GitHub</a>
+                <a class="btn btn-lg glass" href="https://github.com/Efer-Eder/pix-lab/issues"><span data-icon="out"></span>Sugerir uma regra</a>
+              </div>
+            </div>
+            <dl class="gh mono reveal" id="ghCard" aria-label="Repositório no GitHub" data-ponto="Números do repositório no GitHub, lidos ao vivo da API pública." data-ponto-title="Repositório">
+              <div><dt>repositório</dt><dd>Efer-Eder/pix-lab</dd></div>
+              <div><dt>estrelas</dt><dd id="ghStars">...</dd></div>
+              <div><dt>forks</dt><dd id="ghForks">...</dd></div>
+              <div><dt>último push</dt><dd id="ghPush">...</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!--# include virtual="/partes/rodape.html" -->
+
+    <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="noscript">O Pix Lab precisa de JavaScript ligado. Nada é enviado para servidor.</p></noscript>
+
+    <template id="ponto-faq">
+      <details data-ponto-faq data-ponto-keywords="o que e pix lab sobre projeto playground br code">
+        <summary>O que é o Pix Lab?</summary>
+        <p>Um playground open source de BR Code Pix para devs. Abre o Pix copia e cola campo por campo, confere o CRC, aponta erros e gera Pix estático com QR.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="como usar decodificar colar copia e cola">
+        <summary>Como eu uso?</summary>
+        <p>Cole um Pix copia e cola na caixa do decodificador. A árvore de campos, o CRC e os erros aparecem na hora. Para gerar, preencha chave, nome e cidade.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="privacidade dados servidor enviado url">
+        <summary>O Pix que eu colo vai para algum servidor?</summary>
+        <p>Não. Tudo roda no navegador, sem analytics, sem guardar nada e sem pôr o Pix na URL.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="crc errado verificacao codigo 6304">
+        <summary>O que significa CRC errado?</summary>
+        <p>O código de verificação no fim do Pix não bate com o resto. Ou o texto foi alterado, ou o CRC foi calculado sem o 6304. A página mostra o certo.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="dinamico location url valor">
+        <summary>E o Pix dinâmico?</summary>
+        <p>É decodificado e a URL do location aparece, mas a página não acessa essa URL. Valor e txid do dinâmico vêm do banco, por essa URL.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="fonte manual banco central regras">
+        <summary>De onde vêm as regras?</summary>
+        <p>Do Manual de Padrões para Iniciação do Pix, versão 2.10.0, do Banco Central. O que não está escrito nele aparece marcado como não verificado.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="codigo github repositorio licenca mit open source">
+        <summary>Onde está o código?</summary>
+        <p>No GitHub, em github.com/Efer-Eder/pix-lab, com licença MIT e sem dependências.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="quem fez autor criador">
+        <summary>Quem fez?</summary>
+        <p>O Efer, que também faz e mantém os outros projetos de efer.online.</p>
+      </details>
+    </template>
+
+    <script src="aluminio.js?v=1"></script>
+    <script src="js/rodape.js?v=1"></script>
+    <script src="/ponto.js?v=16" data-companion></script>
+  </body>
+</html>
